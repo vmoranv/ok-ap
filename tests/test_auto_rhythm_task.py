@@ -12,7 +12,7 @@ import numpy as np
 from src.config import config
 from src.image.rhythm_detector import RhythmDetector, RhythmNote
 from src.tasks.trigger.auto_minigame_task import AutoMinigameTask
-from src.tasks.trigger.auto_rhythm_task import RhythmPlayer
+from src.tasks.trigger.rhythm_gameplay import RhythmPlayer
 
 FIXTURES = Path(__file__).parent / "fixtures" / "rhythm"
 
@@ -574,7 +574,7 @@ class TestRhythmTaskLifecycle(unittest.TestCase):
         task = task_harness()
         task._set_keys(123, ("a", "d"))
         task.executor.interaction.reset_mock()
-        with patch("src.tasks.trigger.auto_rhythm_task.time.sleep"):
+        with patch("src.tasks.trigger.rhythm_gameplay.time.sleep"):
             task._set_keys(123, ("a", "d"), retrigger=("d",))
         calls = [(call[0], call.args[0]) for call in task.executor.interaction.mock_calls]
         self.assertEqual(calls, [("send_key_up", "d"), ("send_key_down", "d")])
@@ -613,10 +613,10 @@ class TestRhythmTaskLifecycle(unittest.TestCase):
                 player.next_deadline.side_effect = [10.24, float("inf")]
                 with (
                     patch(
-                        "src.tasks.trigger.auto_rhythm_task.time.perf_counter", side_effect=lambda clock=clock: clock[0]
+                        "src.tasks.trigger.rhythm_gameplay.time.perf_counter", side_effect=lambda clock=clock: clock[0]
                     ),
-                    patch("src.tasks.trigger.auto_rhythm_task.threading.Thread"),
-                    patch("src.tasks.trigger.auto_rhythm_task.RhythmPlayer", return_value=player),
+                    patch("src.tasks.trigger.rhythm_gameplay.threading.Thread"),
+                    patch("src.tasks.trigger.rhythm_gameplay.RhythmPlayer", return_value=player),
                     patch.object(task._cancel, "wait", side_effect=wait),
                     self.assertRaisesRegex(RuntimeError, "capture complete"),
                 ):
@@ -670,14 +670,14 @@ class TestRhythmTaskLifecycle(unittest.TestCase):
         player.next_deadline.return_value = float("inf")
         player.update.return_value = (("a", "d"), note(587, "purple"))
         with (
-            patch("src.tasks.trigger.auto_rhythm_task.RhythmPlayer", return_value=player),
+            patch("src.tasks.trigger.rhythm_gameplay.RhythmPlayer", return_value=player),
             self.assertRaisesRegex(RuntimeError, "capture failed"),
         ):
             task.run()
         self.assertFalse(task._held_keys)
         self.assertEqual(task.executor.interaction.send_key_up.call_count, 2)
 
-    @patch("src.tasks.trigger.auto_rhythm_task.time.sleep")
+    @patch("src.tasks.trigger.rhythm_gameplay.time.sleep")
     def test_retrigger_sleeps_between_up_and_down(self, mock_sleep):
         task = task_harness()
         task._held_keys = {"d"}
@@ -689,7 +689,7 @@ class TestRhythmTaskLifecycle(unittest.TestCase):
     def test_cancel_during_retrigger_does_not_press_again(self):
         task = task_harness()
         task._held_keys = {"d"}
-        with patch("src.tasks.trigger.auto_rhythm_task.time.sleep", side_effect=lambda _: task._cancel.set()):
+        with patch("src.tasks.trigger.rhythm_gameplay.time.sleep", side_effect=lambda _: task._cancel.set()):
             task._set_keys(123, ("d",), retrigger=True)
         task.executor.interaction.send_key_down.assert_not_called()
         self.assertFalse(task._held_keys)

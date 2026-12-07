@@ -114,7 +114,7 @@ msgstr ""
 msgid "宝箱开锁"
 msgstr "Treasure Unlock"
 
-#: src/tasks/trigger/treasure_unlock_task.py
+#: src/tasks/trigger/treasure_unlock_gameplay.py
 msgid "画调试框"
 msgstr "Show debug boxes"
 
@@ -143,11 +143,11 @@ msgstr "Rhythm Game"
 msgid "检测到已启用的小游戏时，自动完成祖赞卡之梯、音游或宝箱开锁。"
 msgstr "When an enabled minigame appears, automatically completes Zuzanka’s Ladder, plays the rhythm game, or unlocks the treasure chest."
 
-#: src/tasks/trigger/auto_jenga_task.py
+#: src/tasks/trigger/jenga_gameplay.py
 msgid "正在对准图腾"
 msgstr "Aligning the totem"
 
-#: src/tasks/trigger/auto_jenga_task.py
+#: src/tasks/trigger/jenga_gameplay.py
 msgid "祖赞卡之梯辅助已停止"
 msgstr "Zuzanka’s Ladder assistance stopped"
 
@@ -166,7 +166,7 @@ msgstr ""
 "Run commission daily: spend power to farm the selected daily commission "
 "(auto-combat must be unlocked first)"
 
-#: src/tasks/trigger/auto_rhythm_task.py
+#: src/tasks/trigger/rhythm_gameplay.py
 msgid "输入延迟 (ms)"
 msgstr "Input latency (ms)"
 

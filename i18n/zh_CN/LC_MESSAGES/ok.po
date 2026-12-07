@@ -109,7 +109,7 @@ msgstr "星结辅助触发式任务：缔结星结时，光标指向目标出现
 msgid "宝箱开锁"
 msgstr "宝箱开锁"
 
-#: src/tasks/trigger/treasure_unlock_task.py
+#: src/tasks/trigger/treasure_unlock_gameplay.py
 msgid "画调试框"
 msgstr "画调试框"
 
@@ -138,11 +138,11 @@ msgstr "音游"
 msgid "检测到已启用的小游戏时，自动完成祖赞卡之梯、音游或宝箱开锁。"
 msgstr "检测到已启用的小游戏时，自动完成祖赞卡之梯、音游或宝箱开锁。"
 
-#: src/tasks/trigger/auto_jenga_task.py
+#: src/tasks/trigger/jenga_gameplay.py
 msgid "正在对准图腾"
 msgstr "正在对准图腾"
 
-#: src/tasks/trigger/auto_jenga_task.py
+#: src/tasks/trigger/jenga_gameplay.py
 msgid "祖赞卡之梯辅助已停止"
 msgstr "祖赞卡之梯辅助已停止"
 
@@ -158,7 +158,7 @@ msgstr "委托每日"
 msgid "执行委托每日：消耗体力刷选定的每日委托（需先解锁自动战斗）"
 msgstr "执行委托每日：消耗体力刷选定的每日委托（需先解锁自动战斗）"
 
-#: src/tasks/trigger/auto_rhythm_task.py
+#: src/tasks/trigger/rhythm_gameplay.py
 msgid "输入延迟 (ms)"
 msgstr "输入延迟 (ms)"
 

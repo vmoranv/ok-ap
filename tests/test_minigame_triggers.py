@@ -214,7 +214,7 @@ class TestMinigameTriggers(unittest.TestCase):
                 self.executor.nullable_frame.return_value = frame
                 with (
                     patch("time.perf_counter", side_effect=count(100, 0.05)),
-                    patch("src.tasks.trigger.auto_rhythm_task.threading.Thread"),
+                    patch("src.tasks.trigger.rhythm_gameplay.threading.Thread"),
                 ):
                     task.run()
                 captures = task.next_frame.call_count
@@ -231,7 +231,7 @@ class TestMinigameTriggers(unittest.TestCase):
                 task.run()
                 self.assertEqual(task.next_frame.call_count, captures + 2)
 
-    @patch("src.tasks.trigger.auto_jenga_task.JengaPlayer")
+    @patch("src.tasks.trigger.jenga_gameplay.JengaPlayer")
     @patch("win32gui.GetForegroundWindow", return_value=42)
     def test_jenga_runs_the_drop_and_stops_at_completion(self, foreground, player_type):
         task = self.minigame_task("祖赞卡之梯")
@@ -254,8 +254,8 @@ class TestMinigameTriggers(unittest.TestCase):
         self.assertTrue(task.enabled)
         task.ensure_in_front.assert_not_called()
 
-    @patch("src.tasks.trigger.auto_rhythm_task.threading.Thread")
-    @patch("src.tasks.trigger.auto_rhythm_task.RhythmPlayer")
+    @patch("src.tasks.trigger.rhythm_gameplay.threading.Thread")
+    @patch("src.tasks.trigger.rhythm_gameplay.RhythmPlayer")
     @patch("win32gui.GetForegroundWindow", return_value=42)
     def test_rhythm_dispatch_releases_held_key_if_focus_changes(self, foreground, player_type, watcher):
         task = self.minigame_task("音游")

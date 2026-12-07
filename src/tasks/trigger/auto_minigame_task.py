@@ -8,9 +8,9 @@ from src.core.base_game_task import BaseGameTask
 from src.core.config_migration import migrate_minigame_config
 from src.core.game_window import matches_window_sample
 from src.icons import Icons
-from src.tasks.trigger.auto_jenga_task import JengaGameplayMixin
-from src.tasks.trigger.auto_rhythm_task import RhythmGameplayMixin
-from src.tasks.trigger.treasure_unlock_task import TreasureUnlockGameplayMixin
+from src.tasks.trigger.jenga_gameplay import JengaGameplayMixin
+from src.tasks.trigger.rhythm_gameplay import RhythmGameplayMixin
+from src.tasks.trigger.treasure_unlock_gameplay import TreasureUnlockGameplayMixin
 
 
 class AutoMinigameTask(JengaGameplayMixin, RhythmGameplayMixin, TreasureUnlockGameplayMixin, BaseGameTask, TriggerTask):

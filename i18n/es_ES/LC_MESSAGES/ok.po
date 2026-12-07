@@ -114,7 +114,7 @@ msgstr ""
 msgid "宝箱开锁"
 msgstr "Desbloqueo de cofres"
 
-#: src/tasks/trigger/treasure_unlock_task.py
+#: src/tasks/trigger/treasure_unlock_gameplay.py
 msgid "画调试框"
 msgstr "Mostrar recuadros de depuración"
 
@@ -143,11 +143,11 @@ msgstr "Juego de ritmo"
 msgid "检测到已启用的小游戏时，自动完成祖赞卡之梯、音游或宝箱开锁。"
 msgstr "Al detectar un minijuego activado, completa la Escalera de Zuzanka, juega al juego de ritmo o abre el cofre automáticamente."
 
-#: src/tasks/trigger/auto_jenga_task.py
+#: src/tasks/trigger/jenga_gameplay.py
 msgid "正在对准图腾"
 msgstr "Alineando el tótem"
 
-#: src/tasks/trigger/auto_jenga_task.py
+#: src/tasks/trigger/jenga_gameplay.py
 msgid "祖赞卡之梯辅助已停止"
 msgstr "Asistencia de la escalera de Zuzanka detenida"
 
@@ -167,7 +167,7 @@ msgstr ""
 "Ejecutar el encargo diario: gasta vigor para repetir el encargo diario "
 "seleccionado (requiere desbloquear antes el combate automático)"
 
-#: src/tasks/trigger/auto_rhythm_task.py
+#: src/tasks/trigger/rhythm_gameplay.py
 msgid "输入延迟 (ms)"
 msgstr "Latencia de entrada (ms)"
 

@@ -110,7 +110,7 @@ msgstr ""
 msgid "宝箱开锁"
 msgstr "보물상자 잠금 해제"
 
-#: src/tasks/trigger/treasure_unlock_task.py
+#: src/tasks/trigger/treasure_unlock_gameplay.py
 msgid "画调试框"
 msgstr "디버그 상자 표시"
 
@@ -139,11 +139,11 @@ msgstr "리듬 게임"
 msgid "检测到已启用的小游戏时，自动完成祖赞卡之梯、音游或宝箱开锁。"
 msgstr "활성화한 미니게임이 감지되면 주잔카의 사다리, 리듬 게임 또는 보물 상자 잠금 해제를 자동으로 진행합니다."
 
-#: src/tasks/trigger/auto_jenga_task.py
+#: src/tasks/trigger/jenga_gameplay.py
 msgid "正在对准图腾"
 msgstr "토템 위치 맞추는 중"
 
-#: src/tasks/trigger/auto_jenga_task.py
+#: src/tasks/trigger/jenga_gameplay.py
 msgid "祖赞卡之梯辅助已停止"
 msgstr "주잔카의 사다리 보조 중지됨"
 
@@ -159,7 +159,7 @@ msgstr "의뢰 데일리"
 msgid "执行委托每日：消耗体力刷选定的每日委托（需先解锁自动战斗）"
 msgstr "의뢰 데일리 실행: 체력을 소모하여 선택한 일일 의뢰를 반복 (자동 전투를 먼저 해제해야 함)"
 
-#: src/tasks/trigger/auto_rhythm_task.py
+#: src/tasks/trigger/rhythm_gameplay.py
 msgid "输入延迟 (ms)"
 msgstr "입력 지연 (ms)"
 
