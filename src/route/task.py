@@ -12,6 +12,7 @@ from ok.device.capture_methods.bitblt import ForegroundBitBltCaptureMethod
 
 from src.core.base_game_task import BaseGameTask
 from src.core.base_mixin.map_mixin import MapUnavailableError
+from src.core.scheduler_dispatch import dispatch_scheduler
 from src.data.game_map import map_catalog
 from src.image.route_navigation import MinimapLocator
 from src.route.base_scheduler import BaseScheduler, RoutePause
@@ -93,12 +94,9 @@ class BaseRouteTask(RouteNavigationMixin, BaseGameTask):
         return frame
 
     def _create_scheduler(self, route, factory):
-        scheduler = factory(self, route)
-        if not isinstance(scheduler, BaseScheduler):
-            raise TypeError("Route scheduler factory must return a BaseScheduler")
-        if scheduler.task is not self or scheduler.route is not route or scheduler._dispatched:
-            raise ValueError("Expected a fresh scheduler bound to this task and route")
-        scheduler._dispatched = True
+        scheduler = dispatch_scheduler(factory(self, route), BaseScheduler, "task", self, "Route")
+        if scheduler.route is not route:
+            raise ValueError("Route scheduler must be bound to the route passed to the factory")
         return scheduler
 
     @contextmanager
