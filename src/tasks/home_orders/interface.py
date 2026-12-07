@@ -6,12 +6,10 @@ from dataclasses import dataclass
 
 import cv2
 import numpy as np
-from opencc import OpenCC
 
 from src.data.feature_list import FeatureList
 from src.data.page import page_home_order
-
-_SIMPLIFY = OpenCC("t2s")
+from src.image.ocr_text import simplified
 
 
 class OrderReadError(RuntimeError):
@@ -24,7 +22,7 @@ def clean(text):
 
 def item_name(text):
     # The OCR can alternate between simplified and traditional glyphs for the same label.
-    return _SIMPLIFY.convert(clean(text))
+    return simplified(clean(text))
 
 
 def ratio(text):

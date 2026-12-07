@@ -1,17 +1,16 @@
 """Map navigation and verified fast travel, shared by game tasks."""
 
 import math
-import unicodedata
 from contextlib import suppress
 from difflib import SequenceMatcher
 
 from ok import Box
-from opencc import OpenCC
 
 from src.data.game_map import map_catalog
 from src.data.page import page_main
 from src.image.button_detector import ButtonThresholds
 from src.image.map_location import MapView, PlayerPosition, locate_map_view, locate_player, player_arrow
+from src.image.ocr_text import label_key
 from src.image.stability import hamming_distance, perceptual_hash
 from src.interaction.mouse import active_and_send_mouse_delta, click_down, click_up, smooth_drag
 
@@ -32,7 +31,6 @@ class MapLocalizationError(MapUnavailableError):
     """Too little terrain or player-marker evidence for a reliable position."""
 
 
-_SIMPLIFY = OpenCC("t2s")
 TITLE = (0.015, 0.009, 0.24, 0.079)
 WORLD_BUTTON = (0.86, 0.915, 0.995, 0.985)
 PANEL_TITLE = (0.782, 0.028, 0.992, 0.097)
@@ -55,8 +53,7 @@ TRAVEL_STYLE = ButtonThresholds.for_button(
 
 def _label(text):
     # OCR can mix traditional and simplified characters in the same map label.
-    text = _SIMPLIFY.convert(unicodedata.normalize("NFKC", text))
-    return "".join(c for c in text.casefold() if c.isalnum())
+    return label_key(text)
 
 
 def _named_box(boxes, names, other_names=()):
