@@ -98,11 +98,6 @@ config = {
         ["src.tasks.onetime.claim_daily_task", "ClaimDailyTask"],
         ["src.tasks.onetime.home_order_task", "HomeOrderTask"],
         ["src.tasks.onetime.run_route_task", "RunRouteTask"],
-        ["src.tasks.test.test_screenshot_task", "TestScreenshotTask"],
-        ["src.tasks.test.test_interaction_task", "TestInteractionTask"],
-        ["src.tasks.test.test_treasure_band_task", "TestTreasureBandTask"],
-        ["src.tasks.test.test_ui_navigate_task", "TestUINavigateTask"],
-        ["src.tasks.test.test_teleport_task", "TestTeleportTask"],
     ],
     "custom_tabs": [
         ["src.gui.character_tab", "CharacterTab"],
@@ -120,3 +115,13 @@ config = {
         ["src.tasks.trigger.auto_minigame_task", "AutoMinigameTask"],
     ],
 }
+
+# 调试任务只在 debug 启动时追加：正式发布不必导入它们，
+# 传送测试更不必在构造期加载整张地图目录。
+DEBUG_ONETIME_TASKS = [
+    ["src.tasks.test.test_screenshot_task", "TestScreenshotTask"],
+    ["src.tasks.test.test_interaction_task", "TestInteractionTask"],
+    ["src.tasks.test.test_treasure_band_task", "TestTreasureBandTask"],
+    ["src.tasks.test.test_ui_navigate_task", "TestUINavigateTask"],
+    ["src.tasks.test.test_teleport_task", "TestTeleportTask"],
+]

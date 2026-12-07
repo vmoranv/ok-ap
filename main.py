@@ -1,7 +1,7 @@
 from ok import OK
 from ok.util.GlobalConfig import CREATE_DESKTOP_SHORTCUT, CREATE_START_MENU_SHORTCUT, create_basic_options
 
-from src.config import config
+from src.config import DEBUG_ONETIME_TASKS, config
 
 
 def main(*, debug=False):
@@ -10,6 +10,7 @@ def main(*, debug=False):
     launch_config = config.copy()
     if debug:
         launch_config['debug'] = True
+        launch_config['onetime_tasks'] = [*launch_config['onetime_tasks'], *DEBUG_ONETIME_TASKS]
 
     if pyappify.pyappify_version:
         OK(launch_config).start()
