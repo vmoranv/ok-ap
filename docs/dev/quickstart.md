@@ -42,10 +42,6 @@ uv run python main_debug.py
 
 项目内置的界面识别模板随代码发布。普通 `git clone` 会一并取得 `ok_templates/` 下的原始截图和 `coco_annotations.json`。内置模板的改动直接提交到本仓库。
 
-> 如果旧工作区初始化过 `ok_templates` 子模块，首次拉取这次迁移可能遇到 `would be overwritten by merge`。
-> 在主仓库根目录运行 `git -C ok_templates status --short`。若有本地改动，可先提交到自己的模板分支，或将改动另存到目录外后恢复干净工作区。
-> 等状态输出为空，执行 `git submodule deinit -- ok_templates`，再执行 `git pull`。更新后可将自己的模板改动合回。
-
 ### 截图与标注
 
 运行 `uv run --locked python main_debug.py`，连接游戏并打开需要识别的界面。等目标稳定后点击「开发 → 模板 → 截图」。游戏置前并取得新帧后，完整 PNG 会写入 `ok_templates/`。保留框外场景和内置 UID 遮挡。若提示置前或取帧失败，回到目标界面重试。

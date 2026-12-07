@@ -102,23 +102,22 @@
 │   ├── icons.py                图标（使用 ok-script 内置图标）
 │   ├── core/
 │   │   ├── base_game_task.py   任务通用基类（self.loop、暂停感知、配置迁移）
-│   │   ├── base_mixin/         通用能力 mixin（RuntimeMixin、FrameworkOverrideMixin）
+│   │   ├── base_mixin/         通用能力 mixin（RuntimeMixin 组合 Window/Resolution/Yolo/Button/Input/Action）
 │   │   ├── detector/           Action 生命周期识别层（Hit / Detector 统一判据）
 │   │   ├── config_migration.py 配置键迁移工具
-│   │   ├── game_window.py      按 exe + 窗口类名定位游戏窗口
-│   │   └── sequence_parser.py  逗号分隔配置串解析
+│   │   ├── account_scope_store.py 账号作用域配置覆盖存储
+│   │   └── game_window.py      按 exe + 窗口类名定位游戏窗口
 │   ├── tasks/
 │   │   ├── onetime/            一次性业务任务（Daily、HomeDaily、CommissionDaily、ClaimDaily）
 │   │   ├── trigger/            前台小游戏接管、自动冲刺、跳剧情等触发任务
 │   │   ├── test/               调试与测试任务（Screenshot、Interaction、TreasureBand、UINavigate）
-│   │   ├── daily/              多步骤任务编排与汇总（DailyFeature、步骤统计）
-│   │   └── account/            账号作用域配置存储
+│   │   └── daily/              多步骤任务编排与汇总（DailyFeature、步骤统计、子任务参数声明）
 │   ├── char/                   角色基类和各角色的专属实现
 │   ├── combat/                 配队识别、角色实例化与战斗调度
 │   ├── route/                  路线存储、导航、录制与按类型执行
 │   ├── gui/                    账号配置、角色管理、战斗方案、路线管理与创意工坊
 │   ├── workshop/               作品包、地图预览、工坊客户端、安装和信任记录
-│   ├── interaction/            游戏交互（GameInteraction 模拟键鼠、ScreenPosition）
+│   ├── interaction/            游戏交互（GameInteraction 模拟键鼠、Mouse）
 │   ├── image/                  图像算法（旋转模板匹配、连通域、圆弧拟合、音游/叠叠乐检测等）
 │   ├── yolo/                   YOLO 模型注册与 OpenVINO 推理
 │   ├── patches/                框架启动猴子补丁

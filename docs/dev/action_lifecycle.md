@@ -36,7 +36,7 @@
   - [判据必须接受外部 `frame`](#判据必须接受外部-frame)
 - [9. 什么时候不该用它](#9-什么时候不该用它)
 - [10. 真实落地样例](#10-真实落地样例)
-  - [`TreasureUnlockGameplayMixin._click_band`（`src/tasks/trigger/treasure_unlock_task.py`）](#treasureunlockgameplaymixin_click_bandsrctaskstriggertreasure_unlock_taskpy)
+  - [`TreasureUnlockGameplayMixin._click_band`（`src/tasks/trigger/treasure_unlock_gameplay.py`）](#treasureunlockgameplaymixin_click_bandsrctaskstriggertreasure_unlock_gameplaypy)
 - [相关文档](#相关文档)
 
 ---
@@ -313,7 +313,6 @@ PredicateDetector(
 | 组合器 | 签名 | 语义 |
 |---|---|---|
 | `MultiBoxDetector` | `(detectors, name=None)` | 按序取**首个命中**。`detectors` 为空抛 `ValueError` |
-| `FirstHitDetector` | 同上 | `MultiBoxDetector` 的语义别名（多个不同目标的优先级选择时更可读） |
 | `InvertedDetector` | `(detector, box=None, name=None)` | 取反：原判据**未**命中即为命中 |
 | `BlindPointDetector` | `(x, y, name="blind_point")` | 恒命中，返回指定坐标 |
 
@@ -334,11 +333,6 @@ MultiBoxDetector([
 ⚠️ 取反命中时 `Hit.source` 是**原判据名**（如 `not_band_gone`），
 因为 `source` 只在 `Hit` 上、detector 本身不持有它。
 
-`FirstHitDetector` 与 `MultiBoxDetector` 行为完全相同，选哪个只看可读性：
-
-- 判据是「同一目标的多个区域」→ `MultiBoxDetector`
-- 判据是「多个不同目标的优先级选择」→ `FirstHitDetector`
-
 ### 4.4 判据的 `attach` 与宿主绑定
 
 适配器需要宿主任务才能工作（`detect` 内部要调 `self._task.find_feature(...)`）。
@@ -352,7 +346,7 @@ self.wait_action_result(
 )
 ```
 
-自动绑定由 `RuntimeMixin._resolve_detector` 完成，它：
+自动绑定由 `ActionMixin._resolve_detector` 完成，它：
 
 1. 若判据有 `attach` 且尚未绑定，调用 `attach(self)`；
 2. 若是组合器（有 `detectors` 属性），**递归**处理内部判据；
@@ -643,7 +637,7 @@ target = fresh if fresh is not None else hit
 | 只需要「等到就点」 | `wait_click_feature` / `wait_click_ocr` / `wait_click_box` |
 | 一次性查一下有没有 | `TemplateDetector(...).detect(frame)` 直接调 |
 | 就是要固定延时 | `self.sleep(n)`（但优先用视觉等待） |
-| A 未命中要做恢复动作 | `safe_back` 之类，或 `wait_action_result` + `raise_if_not_found` |
+| A 未命中要做恢复动作 | `wait_action_result` + `raise_if_not_found` |
 
 ⚠️ **等待只应发生在「即将点击的那一次」**。给「查找」类函数加 `settle_time` 会让每帧都变慢。
 
@@ -652,7 +646,7 @@ target = fresh if fresh is not None else hit
 
 ## 10. 真实落地样例
 
-### `TreasureUnlockGameplayMixin._click_band`（`src/tasks/trigger/treasure_unlock_task.py`）
+### `TreasureUnlockGameplayMixin._click_band`（`src/tasks/trigger/treasure_unlock_gameplay.py`）
 
 点条带后用「稳定消失」确认生效——只用到 C，所以走 `wait_expectation`：
 

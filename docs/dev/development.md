@@ -15,13 +15,21 @@ Python 模块文件统一用 `snake_case.py`，`tests/` 中的测试文件用 `t
 | `main.py` / `main_debug.py` | 正式和调试入口。框架通过 `src/globals.py` 的 `my_app` 钩子安装项目补丁，CLI 共用此入口 |
 | `src/config.py` | ok-script 应用配置：窗口、OCR、模板匹配、任务与 Tab 注册 |
 | `src/core/base_game_task.py` | **任务基类**：暂停感知计时、临时睡眠检查、配置迁移、异常处理、配置分组 |
-| `src/core/base_mixin/runtime_mixin.py` | 通用能力库：分辨率映射、点击验证、YOLO 检测、画面稳定判定、键鼠 |
+| `src/core/base_mixin/runtime_mixin.py` | 通用能力库的组合入口，把下面几个 mixin 合成 `RuntimeMixin`（任务侧继承链不变） |
+| `src/core/base_mixin/window_mixin.py` | 窗口句柄查找、前台焦点校验、截图目标切换 |
+| `src/core/base_mixin/resolution_mixin.py` | 分辨率校验、缩放系数、按分辨率选择模板资源 |
+| `src/core/base_mixin/yolo_mixin.py` | YOLO 模型加载、切换与单帧检测 |
+| `src/core/base_mixin/button_mixin.py` | 固定 Box 按钮检测（文字色 + 底色 + 结构判据，无 OCR） |
+| `src/core/base_mixin/input_mixin.py` | 按键、鼠标位移、拖动与画面稳定判定 |
+| `src/core/base_mixin/action_mixin.py` | Action 生命周期：判据绑定、结果验证、「等条件 → 动作 → 验证」编排、组合等待点击 |
 | `src/core/base_mixin/map_mixin.py` | 区域地图与世界地图导航、玩家定位、传送和到达验证 |
 | `src/core/base_mixin/framework_override_mixin.py` | 用"同名覆写 + `super()`"扩展框架方法（不复制框架代码） |
 | `src/core/detector/` | **识别层**：把四类识别源（模板 / YOLO / OCR / 按钮）归一成统一判据 `Hit` / `Detector`，供 Action 生命周期编排使用 |
 | `src/core/config_migration.py` | 配置键迁移工具（改键名时使用，防丢用户配置） |
+| `src/core/account_scope_store.py` | 账号作用域配置覆盖的读写与账号 ID 注册表 |
+| `src/core/scheduler_dispatch.py` | 路线与战斗共用的调度器分发规则（必须全新且绑定宿主） |
 | `src/core/game_window.py` | 定位游戏窗口，手动截图时恢复窗口、确认前台焦点并获取新帧 |
-| `src/core/user_data.py` | 角色模板、战斗方案、路线及其调度配置、路线方案、账号覆盖和日常汇总的持久化路径 |
+| `src/core/user_data.py` | 角色模板、战斗方案、路线及其调度配置、路线方案、账号覆盖和日常汇总的持久化路径，以及用户目录名的校验 |
 | `src/core/local_meta.py` | 路线与战斗方案共用的静态名称读取、临时 Python 包加载和清理 |
 | `src/char/` | 角色身份、专属动作 `BaseChar.do_perform()` 和切入条件 |
 | `src/combat/` | `meta.py` 提供默认战斗方案，`registry.py` 管理本地方案、选择与元数据校验。`Combat` 校验实机队伍，管理战斗生命周期和切人。`CombatState` 保存全队状态，`BaseScheduler` 定义调度接口，`DefaultScheduler` 决定默认行动和轮换，`TeamManager` 与 `CharFactory` 识别和实例化队员 |
@@ -29,16 +37,15 @@ Python 模块文件统一用 `snake_case.py`，`tests/` 中的测试文件用 `t
 | `src/image/map_location.py`、`src/data/game_map.py` | 地形配准与箭头测向、地图目录、传送点及原图像素与世界 X/Z 的双向换算 |
 | `src/image/combat_hud.py`、`src/image/element_marks.py` | 战斗与技能 HUD、首领架势状态、全队元素印记计数 |
 | `src/data/char_templates.py` | 本机角色头像与绑定索引 |
-| `src/interaction/` | 窗口与键鼠：`GameInteraction`（自定义后台输入）、`Mouse`、`ScreenPosition` |
-| `src/image/` | 图像算法：`rotated_template`（旋转模板匹配）、`stability`（图像指纹）、`frame_processes`、`hsv_config`、`button_detector`（固定 Box 按钮检测，无 OCR）、`glow_target_detector`（可射击光圈，HSV+圆弧拟合）、`treasure_band_detector`（开锁颜色带，HSV+连通域）、`rhythm_detector`（音游音符及长条头尾）、`jenga_detector`（祖赞卡之梯的悬挂图腾与塔顶） |
+| `src/interaction/` | 窗口与键鼠：`GameInteraction`（自定义后台输入）、`Mouse` |
+| `src/image/` | 图像算法：`stability`（图像指纹）、`frame_processes`、`hsv_config`、`ocr_text`（OCR 文本归一化）、`button_detector`（固定 Box 按钮检测，无 OCR）、`glow_target_detector`（可射击光圈，HSV+圆弧拟合）、`treasure_band_detector`（开锁颜色带，HSV+连通域）、`rhythm_detector`（音游音符及长条头尾）、`jenga_detector`（祖赞卡之梯的悬挂图腾与塔顶） |
 | `src/yolo/` | YOLO 模型注册（`models.py`）与 OpenVINO 推理 |
 | `src/tasks/onetime/` | 一次性任务 |
 | `src/tasks/home_orders/` | 家园订单看板、材料来源和制作队列的识别与导航，整单材料预留和多建筑排产 |
 | `src/route/` | 路线与运行方案存储、分段录制、导航回放、每条路线的配置加载与调度器（含刷闪） |
 | `src/tasks/trigger/` | 触发式任务 |
 | `src/tasks/test/` | 调试/测试任务 |
-| `src/tasks/daily/` | 多步骤任务的编排（四态统计、失败标记、分账号轮次、汇总报告） |
-| `src/tasks/account/` | 账号作用域配置存储 |
+| `src/tasks/daily/` | 多步骤任务的编排（四态统计、失败标记、分账号轮次、汇总报告）与子任务参数声明 |
 | `src/gui/` | 账号配置、角色管理、战斗方案、路线管理和创意工坊页。工坊的网络请求、打包和安装由后台线程处理，界面线程更新控件 |
 | `src/workshop/` | [创意工坊](../workshop.md)的包校验、地图预览、HTTP 客户端与发布签名验证、安装事务、回退和运行时信任记录 |
 | `src/patches/` | 启动补丁。**是对框架内部实现的猴子补丁，升级 ok-script 前必须逐个复核** |
@@ -395,7 +402,7 @@ META = {
   渐隐区域的颜色边界只作为长度下界；完整轨道用于测尾部，清晰区用于建轨迹。
   头部被命中特效覆盖时从右侧身体继续测尾部，圆角拟合拆开粘连的短音符。
   只归一化小 ROI，WGC 的 BGRA 截图也无需先复制整张画面。
-- `src/tasks/trigger/auto_rhythm_task.py`：在清晰区域建立轨迹，多帧直线拟合滚动速度，预测被
+- `src/tasks/trigger/rhythm_gameplay.py`：在清晰区域建立轨迹，多帧直线拟合滚动速度，预测被
   命中特效遮挡的音符。速度拟合至少需要三个观测、80 ms 的时间跨度；未完成拟合时，
   关联范围随帧间隔扩大，适应低帧率。使用 `perf_counter` 和画面生成时间补偿截图、
   识别延迟；按下和长条松开使用 UI 配置「输入延迟 (ms)」，默认提前 50 ms，范围 0..150 ms。
@@ -471,7 +478,7 @@ Good / Normal / Miss / Wrong 全部为 0，总完成度 99.86%；另用 WGC 实�
   不让局部躯干持续成为新的完整上端。兔子的耳部另保留原有完整轮廓恢复路径。
   塔顶缓存带小角度转动变体；缓存失配时优先重查该造型，通过纹理、位置及置信度
   检查才接受，否则回退到全部造型，不把弱匹配当作有效跟踪。
-- `src/tasks/trigger/auto_jenga_task.py`：`JengaPlayer` 从鸟的横向轨迹恢复八字相位和
+- `src/tasks/trigger/jenga_gameplay.py`：`JengaPlayer` 从鸟的横向轨迹恢复八字相位和
   像素/世界单位比例，完整图腾底边独立测量高度；顶部提示条及光照造成的鸟颈
   下缘变化不会进入相位或横向速度。按原生 1/30 秒固定步先更新重力速度，
   用重力 49.05、终端速度 10 及最后一步的实际接触位置求解下落时间，保留
@@ -582,7 +589,7 @@ TreasureBandDetector.hit_by_center_y(bands, 580)  # 钥匙 center_y 落在哪条
 占比（`presence`），不看形状。真实截图实测：条带在 0.99，被抹掉后 0.00，
 阈值 0.15 有充足余量。
 
-### 开锁任务 `src/tasks/trigger/treasure_unlock_task.py`
+### 开锁任务 `src/tasks/trigger/treasure_unlock_gameplay.py`
 
 在「触发任务 → 自动小游戏」的设置里开启「宝箱开锁」，并启用「自动小游戏」。脚本运行且游戏在前台时，同时识别到宝箱、钥匙和可操作条带才会自动接管。每次开锁都会重新校准。
 
@@ -621,7 +628,7 @@ WAIT_TREASURE ──宝箱、钥匙和条带可见──> CALIBRATING_BANDS ─�
 - `text_hsv` —— 文字（前景）颜色区间，**主特征**；
 - `backdrop_hsv` —— 底色（背景）颜色区间，**可选辅助特征**。
 
-入口挂在 `RuntimeMixin` 上：
+入口挂在 `ButtonMixin`（经 `RuntimeMixin` 组合）上：
 
 ```python
 box = self.box_of_screen(0.575, 0.61, 0.64, 0.64)
@@ -647,7 +654,6 @@ self.find_button(box, thresholds=SKIP_BUTTON)
 |------|------|------|
 | `find_button(box, frame=None, thresholds=None, text_hsv=None, backdrop_hsv=None)` | `Box \| None` | 命中返回可直接 `click()` 的 Box |
 | `find_buttons(boxes, ...)` | `Box \| None` | 多个候选 Box，返回首个命中 |
-| `wait_button(box, time_out=5, ...)` | `Box \| None` | 以视觉状态等待，不用固定延时 |
 | `analyze_button(box, ...)` | `ButtonDetection` | 含中间指标与未命中原因，用于校准阈值 |
 | `button_detector(thresholds=None)` | `ButtonDetector` | 缓存的检测器实例 |
 
@@ -666,7 +672,7 @@ self.find_button(box, thresholds=SKIP_BUTTON)
 - 所有阈值集中在 `ButtonThresholds`，用 `with_(...)` 生成改过的副本，不修改默认值。
 - 传入的 Box 要**贴合按钮**；Box 远大于按钮时文本带相对过薄，会被形状判定拒绝。
 
-**以视觉状态等待**用 `wait_button(box, time_out=5, ...)`，不要用固定延时。若还需要「等到 → 点击 → 验证结果」的完整流程，见下一节的 `wait_action_result`。
+**以视觉状态等待**用 `wait_until(lambda: self.find_button(box, ...), time_out=5)`，不要用固定延时。若还需要「等到 → 点击 → 验证结果」的完整流程，见下一节的 `wait_action_result`。
 
 ## Action 生命周期：等条件 → 动作 → 验证
 
@@ -675,7 +681,7 @@ self.find_button(box, thresholds=SKIP_BUTTON)
 
 - **识别层** `src/core/detector/` —— 把模板 / YOLO / OCR / 按钮四类识别源归一成统一判据
   `Detector.detect(frame) -> Hit | None`；
-- **编排层** `RuntimeMixin.wait_action_result` / `wait_expectation` —— 负责「何时执行动作、何时判定成功」。
+- **编排层** `ActionMixin.wait_action_result` / `wait_expectation` —— 负责「何时执行动作、何时判定成功」。
 
 两层正交：识别层只管「这一帧有没有」，编排层只管「什么时候做、做几次」。
 
@@ -903,7 +909,6 @@ class MyTask(BaseGameTask):
 ```bash
 python tools/gen_lang_stubs.py          # 重新生成 src/data/lang/_lang_typed.py 类型桩
 python scripts/lang_fill_missing.py     # 补全 assets/lang/*.json 缺失语言（--dry-run 可预览）
-python tools/repair_po_locales.py --apply   # 修复 .po 中语言写错的条目
 ```
 
 ### 每日委托名称的来源
@@ -916,8 +921,8 @@ python tools/repair_po_locales.py --apply   # 修复 .po 中语言写错的条�
 ## 测试
 
 - 测试位于 `tests/`，使用 `unittest`。
-- 全部跑：`uv run python -m unittest discover -s tests`
-  或逐文件跑：`./run_tests.ps1`（CI 在打 tag 时也跑它）。
+- 全部跑：`uv run python -m unittest discover -s tests`（CI 用的也是这条命令）。
+  或逐文件跑：`./run_tests.ps1`。
 
 > ⚠️ 不要用 `python -m ok.test.RunTests` —— 它在跑完测试后会在 `ok.quit()` 处抛
 > `AttributeError`，退出码非 0。
@@ -948,10 +953,10 @@ uv run python main_debug.py    # Debug（更多日志、overlay、热重载）
   依赖变更后重新生成：
 
   ```bash
-  uv export --no-hashes --no-dev --output-file requirements.txt
+  uv run --locked python scripts/release/gen_release_requirements.py
   ```
 
-  （CI 用 `pip install -r requirements.txt` 装依赖，不一致会导致打包失败。）
+  （CI 用 `pip install -r requirements.txt` 装依赖，不一致会导致打包失败；`--check` 校验当前文件是否可复现。）
 
 ## 目录约定
 
