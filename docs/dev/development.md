@@ -922,7 +922,6 @@ python scripts/lang_fill_missing.py     # 补全 assets/lang/*.json 缺失语言
 
 - 测试位于 `tests/`，使用 `unittest`。
 - 全部跑：`uv run python -m unittest discover -s tests`（CI 用的也是这条命令）。
-  或逐文件跑：`./run_tests.ps1`。
 
 > ⚠️ 不要用 `python -m ok.test.RunTests` —— 它在跑完测试后会在 `ok.quit()` 处抛
 > `AttributeError`，退出码非 0。

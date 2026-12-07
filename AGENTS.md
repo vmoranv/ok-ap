@@ -10,7 +10,7 @@
 - **锁定的框架版本是 `ok-script==3.0.14`**（`pyproject.toml` / `uv.lock` / `requirements.txt` / `.venv` 四处一致）。
   需要离线查阅框架源码时，可解压 wheel 到本地（`python -m pip download ok-script==3.0.14 --no-deps`，
   wheel 是 `py3-none-any`，解压即全部源码）。
-- 测试：`run_tests.ps1`（经 `uv run`）或 `uv run python -m unittest discover -s tests`。
+- 测试：`uv run python -m unittest discover -s tests`。
   ⚠️ **不要用 `python -m ok.test.RunTests`**：它在跑完测试后会在 `ok.quit()` 处崩掉，退出码非 0。
 - 日志：`logs/ok-script.log`（配置历史、任务执行、OCR 均可在此排查）；历史日志位于同目录的
   `ok-script.YYYY-MM-DD.log` 文件中。

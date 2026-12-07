@@ -117,10 +117,7 @@ ok-ap.exe -t 1 -e
 ## 🧪 Development & Tests
 
 ```bash
-# Run every test under tests/ (PowerShell, invokes uv run per file)
-./run_tests.ps1
-
-# Or run the whole test directory directly
+# Run every test under tests/
 uv run python -m unittest discover -s tests
 ```
 

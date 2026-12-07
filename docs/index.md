@@ -148,6 +148,4 @@ uv run python main_debug.py
 
 # 执行全量单元测试
 uv run python -m unittest discover -s tests
-# 或使用 PowerShell 逐文件运行测试
-./run_tests.ps1
 ```

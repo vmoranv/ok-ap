@@ -79,7 +79,5 @@ uv run --locked python -m unittest discover -s tests -p test_template_sources.py
 ## 6. 测试
 
 ```bash
-./run_tests.ps1
-# 或
 uv run python -m unittest discover -s tests
 ```

@@ -120,10 +120,7 @@ ok-ap.exe -t 1 -e
 ## 🧪 开发与测试
 
 ```bash
-# 执行 tests/ 下全部测试（PowerShell，逐文件调用 uv run）
-./run_tests.ps1
-
-# 或直接跑整个测试目录
+# 执行 tests/ 下全部测试
 uv run python -m unittest discover -s tests
 ```
 
