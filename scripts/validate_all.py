@@ -4,12 +4,18 @@ Usage:
     python scripts/validate_all.py
 """
 import sys
+from pathlib import Path
 
 try:
     import polib
 except ImportError:
     print("polib not installed; run `uv sync --group dev` first")
     sys.exit(1)
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
+from task_i18n_helper import compile_i18n  # noqa: E402
 
 LOCALES = ["zh_CN", "zh_TW", "en_US", "es_ES", "ja_JP", "ko_KR"]
 
@@ -23,15 +29,16 @@ for lang in LOCALES:
         failed = True
         continue
     empty = [e for e in po if not e.msgstr and e.msgid]
-    # 编译验证 .mo
-    try:
-        po.save_as_mofile(path.replace(".po", ".mo"))
-        mo_ok = True
-    except Exception as e:
-        mo_ok = False
-        print(f"  ❌ {lang}: .mo compile failed: {e}")
+    if empty:
         failed = True
-    print(f"  {'✅' if not empty and mo_ok else '❌'} {lang}: {len(po)} entries, {len(empty)} empty, mo={'ok' if mo_ok else 'fail'}")
+    print(f"  {'✅' if not empty else '❌'} {lang}: {len(po)} entries, {len(empty)} empty")
+
+# 编译由 task_i18n_helper 统一负责，避免两处各写一份 .mo 生成逻辑。
+try:
+    compile_i18n(str(ROOT / "i18n"))
+except Exception as e:
+    print(f"  ❌ .mo compile failed: {e}")
+    failed = True
 
 if failed:
     sys.exit(1)
