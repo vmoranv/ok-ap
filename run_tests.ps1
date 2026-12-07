@@ -1,16 +1,6 @@
-Get-ChildItem -Path ".\tests\*.py" -Filter "test_*.py" | ForEach-Object {
-  Write-Host "Running tests in $($_.FullName)"
-  try {
-      # Run the Python unittest command (via uv, uses the project .venv)
-      uv run python -m unittest $_.FullName
-
-      # Check if the previous command succeeded
-      if ($LASTEXITCODE -ne 0) {
-          throw "Tests failed in $($_.FullName)"
-      }
-  } catch {
-      # Stop the loop and return the error
-      Write-Error $_
-      exit 1
-  }
+# 跑全部单元测试，与 CI 使用的命令一致。
+uv run python -m unittest discover -s tests -p "test_*.py"
+if ($LASTEXITCODE -ne 0) {
+    Write-Error "Tests failed"
+    exit 1
 }
