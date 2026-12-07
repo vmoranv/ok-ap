@@ -4,7 +4,6 @@ import logging
 
 from ok import Box, WaitFailedException
 
-from src.core.account_override_mixin import AccountOverrideMixin
 from src.core.base_game_task import BaseGameTask
 from src.data.feature_list import FeatureList
 from src.data.page import (
@@ -19,6 +18,7 @@ from src.image.button_detector import ButtonThresholds
 from src.image.frame_processes import isolate_by_hsv_ranges, make_hsv_isolator
 from src.image.hsv_config import HSVRange
 from src.image.stability import hamming_distance, perceptual_hash
+from src.tasks.daily.sub_task_config import SubTaskConfigMixin
 
 # 红色感叹号 HSV 范围（提取感叹号红色底色部分，跨 0° 两端）
 EXCLAMATION_RED_HSV = (
@@ -44,28 +44,16 @@ def active_exclamation_mark_mask(frame):
     return isolate_by_hsv_ranges(frame, EXCLAMATION_RED_HSV, invert=False, kernel_size=2)
 
 
-class ClaimDailyTask(BaseGameTask):
+class ClaimDailyTask(SubTaskConfigMixin, BaseGameTask):
     """每日收菜任务：邮件 → 惊喜盒子 → 日常/周常活跃 → 大月卡 → 回主界面。
 
     独立运行；也可由 ``DailyFeature`` 包装后接入一键日常（日常不继承本类）。
     """
 
-    # ── 子任务参数（供 DailyFeature 接入日常时复用） ──
-    # 账号覆盖存储挂的任务名；参数配置文件即 configs/<sub_task_config_name>.json，
-    # 由框架加载进本实例的 self.config。
     sub_task_config_name = "ClaimDailyTask"
-    # 参数声明：{配置键: 默认值}。声明后：
-    #   1. 本任务面板可编辑（_init_claim_daily_config 注册）
-    #   2. 被日常执行时经 _sub_task_cfg 读取（多账号覆盖 → 自身配置 → 默认值）
-    #   3. 「账号配置」页可按账号覆盖（account_config_tab 收集声明了参数的子任务）
     sub_task_default_config: dict = {
         "删除已读邮件": True,
     }
-    # 与 sub_task_default_config 同键的说明文案
-    sub_task_config_description: dict = {}
-    # 运行时由 DailyFeature 注入：宿主的账号覆盖查询 fn(config_name) -> dict。
-    # 独立运行时为 None，参数直接读自身配置。
-    _account_override_provider = None
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -73,33 +61,7 @@ class ClaimDailyTask(BaseGameTask):
         self.icon = Icons.Task
         self.description = "按顺序领取邮件、每日惊喜盒子、日常活跃、周常活跃、大月卡任务、大月卡奖励。"
         # 注册子任务参数声明
-        self._init_claim_daily_config()
-
-    def _init_claim_daily_config(self):
-        """把参数声明注册进本任务的 default_config / config_description。"""
-        self.default_config.update(self.sub_task_default_config)
-        self.config_description.update(self.sub_task_config_description)
-
-    def _sub_task_cfg(self, key, default=None):
-        """子任务参数取值。业务代码读参数一律走本方法，不要直接 self.config。
-
-        解析顺序：
-        1. 多账号覆盖：由 DailyFeature 注入的宿主查询（内部已判断
-           任务运行中、多账户独立配置开启、已设置当前账号），命中时
-           以自身配置值为基准做类型校正；
-        2. 自身配置（框架已加载 configs/<任务名>.json），缺键回落默认值。
-        """
-        declared_default = self.sub_task_default_config.get(key, default)
-        provider = self._account_override_provider
-        if provider is not None:
-            try:
-                overrides = provider(self.sub_task_config_name) or {}
-            except Exception:
-                overrides = {}
-            if key in overrides:
-                base = self.config.get(key, declared_default)
-                return AccountOverrideMixin._coerce_override_value(base, overrides.get(key))
-        return self.config.get(key, declared_default)
+        self.init_sub_task_config()
 
     def claim_mail(self):
         self.ui_ensure(page_mail)

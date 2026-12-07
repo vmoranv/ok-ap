@@ -6,7 +6,6 @@ from typing import ClassVar
 from ok import CannotFindException, find_boxes_by_name
 
 from src.combat import Combat
-from src.core.account_override_mixin import AccountOverrideMixin
 from src.core.base_game_task import BaseGameTask
 from src.core.detector.ocr_detector import OcrDetector
 from src.data.feature_list import FeatureList
@@ -19,6 +18,7 @@ from src.data.page import (
 )
 from src.icons import Icons
 from src.image.button_detector import ButtonThresholds
+from src.tasks.daily.sub_task_config import SubTaskConfigMixin
 
 # 中文名用于持久化配置，语义键对应 assets/lang/commission.json 的游戏内名称。
 COMMISSION_NAME_KEYS = {
@@ -101,29 +101,20 @@ CHEST_CLAIM_BUTTON = COMMISSION_RETURN_BUTTON.with_(box_name="commission_claim")
 CHEST_REWARD_BOX = (0.22, 0.35, 0.805, 0.528)
 
 
-class CommissionDailyTask(BaseGameTask):
+class CommissionDailyTask(SubTaskConfigMixin, BaseGameTask):
     """委托每日任务：消耗体力反复刷选定的每日委托。
 
     独立运行；也可由 ``DailyFeature`` 包装后接入一键日常（日常不继承本类）。
     """
 
-    # ── 子任务参数（供 DailyFeature 接入日常时复用） ──
-    # 账号覆盖存储挂的任务名；参数配置文件即 configs/<sub_task_config_name>.json，
-    # 由框架加载进本实例的 self.config。
     sub_task_config_name = "CommissionDailyTask"
-    # 参数声明：{配置键: 默认值}。声明后：
-    #   1. 本任务面板可编辑（_init_commission_daily_config 注册）
-    #   2. 被日常执行时经 _sub_task_cfg 读取（多账号覆盖 → 自身配置 → 默认值）
-    #   3. 「账号配置」页可按账号覆盖（account_config_tab 收集声明了参数的子任务）
     sub_task_default_config: ClassVar[dict] = {
         "选择委托": "银光闪闪",
         "使用游戏内自动战斗": False,
     }
-    # 与 sub_task_default_config 同键的说明文案
     sub_task_config_description: ClassVar[dict] = {
         "使用游戏内自动战斗": "关闭时由脚本战斗，通关后开启游戏内自动战斗领取奖励。",
     }
-    # 与 sub_task_default_config 同键的控件类型
     sub_task_config_type: ClassVar[dict] = {
         "选择委托": {
             "type": "drop_down",
@@ -135,9 +126,6 @@ class CommissionDailyTask(BaseGameTask):
             },
         },
     }
-    # 运行时由 DailyFeature 注入：宿主的账号覆盖查询 fn(config_name) -> dict。
-    # 独立运行时为 None，参数直接读自身配置。
-    _account_override_provider = None
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -145,38 +133,9 @@ class CommissionDailyTask(BaseGameTask):
         self.icon = Icons.Task
         self.description = self.tr("请先解锁该关的自动战斗。出现开箱弹窗时，按当前体力选择可领取的最高倍数，最多 3 倍。")
         # 注册子任务参数声明（含控件类型）
-        self._init_commission_daily_config()
+        self.init_sub_task_config()
 
         self.commission_types = {name: group for group, stages in COMMISSION_NAME_KEYS.items() for name in stages}
-
-    def _init_commission_daily_config(self):
-        """把参数声明注册进本任务的 default_config / config_description / config_type。"""
-        self.default_config.update(self.sub_task_default_config)
-        self.config_description.update(self.sub_task_config_description)
-        if not hasattr(self, "config_type") or self.config_type is None:
-            self.config_type = {}
-        self.config_type.update(self.sub_task_config_type)
-
-    def _sub_task_cfg(self, key, default=None):
-        """子任务参数取值。业务代码读参数一律走本方法，不要直接 self.config。
-
-        解析顺序：
-        1. 多账号覆盖：由 DailyFeature 注入的宿主查询（内部已判断
-           任务运行中、多账户独立配置开启、已设置当前账号），命中时
-           以自身配置值为基准做类型校正；
-        2. 自身配置（框架已加载 configs/<任务名>.json），缺键回落默认值。
-        """
-        declared_default = self.sub_task_default_config.get(key, default)
-        provider = self._account_override_provider
-        if provider is not None:
-            try:
-                overrides = provider(self.sub_task_config_name) or {}
-            except Exception:
-                overrides = {}
-            if key in overrides:
-                base = self.config.get(key, declared_default)
-                return AccountOverrideMixin._coerce_override_value(base, overrides.get(key))
-        return self.config.get(key, declared_default)
 
     @property
     def commission_name(self):
