@@ -20,9 +20,6 @@ dependencies = [
 dev = [
     "packaging",
     "polib",
-    "pycryptodome>=3.20,<4",
-    "pypinyin>=0.55,<1",
-    "PyYAML>=6.0,<7",
     "ruff>=0.16,<1",
     "ty>=1.2.0",
     "UnityPy>=1.25,<2",
