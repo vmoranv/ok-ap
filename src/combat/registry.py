@@ -1,11 +1,9 @@
 """Local combat plans. Only the selected plan is imported."""
 
 import json
-import os
 from contextlib import nullcontext
 from inspect import isabstract, signature
 from pathlib import Path
-from tempfile import NamedTemporaryFile
 from types import MappingProxyType
 
 from src.char import BASE_CHAR_NAME, normalize_binding_name
@@ -14,8 +12,9 @@ from src.combat.base_scheduler import BaseScheduler
 from src.combat.char_factory import CharFactory
 from src.combat.meta import META
 from src.core.local_meta import local_meta, meta_fields, meta_label
-from src.core.user_data import COMBAT_DIR
+from src.core.user_data import COMBAT_DIR, plain_child
 from src.image.team_portraits import SLOT_COUNT
+from src.workshop.store import atomic_write
 
 
 def validate_meta(meta: dict, factory: CharFactory):
@@ -66,11 +65,8 @@ def _validate_scheduler(factory):
 
 
 def _plan_path(key: str) -> Path:
-    if not key or Path(key).name != key or key in (".", ".."):
-        raise ValueError(f"Invalid combat plan directory: {key!r}")
-    folder = COMBAT_DIR / key
-    path = folder / "meta.py"
-    if folder.is_symlink() or folder.is_junction() or path.is_symlink():
+    path = plain_child(COMBAT_DIR, key) / "meta.py"
+    if path.is_symlink():
         raise ValueError(f"Invalid combat plan path: {path}")
     return path
 
@@ -108,15 +104,7 @@ def select_plan(key: str):
         if not path.is_file():
             raise FileNotFoundError(path)
     COMBAT_DIR.mkdir(parents=True, exist_ok=True)
-    temporary = None
-    try:
-        with NamedTemporaryFile(mode="w", encoding="utf-8", dir=COMBAT_DIR, delete=False) as stream:
-            temporary = Path(stream.name)
-            json.dump({"plan": key}, stream, ensure_ascii=False)
-        os.replace(temporary, COMBAT_DIR / "selected.json")
-    finally:
-        if temporary is not None:
-            temporary.unlink(missing_ok=True)
+    atomic_write(COMBAT_DIR / "selected.json", json.dumps({"plan": key}, ensure_ascii=False).encode("utf-8"))
 
 
 def load_plan(key: str):

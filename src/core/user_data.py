@@ -12,3 +12,18 @@ LEGACY_CHAR_DIR = USER_DATA / "chara"
 ACCOUNT_OVERRIDES_FILE = USER_DATA / "configs" / "account_scoped_overrides.json"
 ROUTE_PLANS_FILE = USER_DATA / "configs" / "route_plans.json"
 REPORTS_DIR = USER_DATA / "reports"
+
+
+def valid_child_name(key) -> bool:
+    """A user-supplied directory name that cannot escape its parent."""
+    return isinstance(key, str) and bool(key.strip()) and key not in (".", "..") and Path(key).name == key
+
+
+def plain_child(parent: Path, key) -> Path:
+    """Resolve one child directory of ``parent``, refusing links that redirect elsewhere."""
+    if not valid_child_name(key):
+        raise ValueError(f"Invalid directory name: {key!r}")
+    folder = parent / key
+    if folder.is_symlink() or folder.is_junction():
+        raise ValueError(f"Invalid directory: {folder}")
+    return folder

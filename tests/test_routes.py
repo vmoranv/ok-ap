@@ -724,7 +724,7 @@ META = {"walk": {"name": "Walk", "scheduler": CustomScheduler}}
         self.assertEqual(route_storage.load_route_plan("常用"), ([self.route.directory.name], False))
         path = route_storage.ROUTE_PLANS_FILE
         original = path.read_bytes()
-        with patch("src.route.store.os.replace", side_effect=OSError), self.assertRaises(OSError):
+        with patch("src.workshop.store.os.replace", side_effect=OSError), self.assertRaises(OSError):
             route_storage.save_route_plan("其他", ["other"], False)
         self.assertEqual(path.read_bytes(), original)
         self.assertEqual(list(path.parent.iterdir()), [path])
@@ -764,7 +764,7 @@ META = {"walk": {"name": "Walk", "scheduler": CustomScheduler}}
         self.assertEqual(new.start(1), moved)
         self.assertEqual(self.store.load(new.directory.name).segment(0), updated)
         self.assertEqual(new.segment(1), next_segment)
-        with self.assertRaises(OSError), patch("src.route.store.os.replace", side_effect=OSError):
+        with self.assertRaises(OSError), patch("src.workshop.store.os.replace", side_effect=OSError):
             self.store.save_segment(new, 0, self.segment)
         self.assertEqual(new.segment(0), updated)
 

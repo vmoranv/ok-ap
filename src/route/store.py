@@ -3,17 +3,15 @@
 import base64
 import json
 import math
-import os
 from dataclasses import dataclass, field, replace
 from itertools import chain
 from pathlib import Path
-from tempfile import NamedTemporaryFile
 from threading import RLock
 from uuid import uuid4
 
 from PySide6.QtCore import QFile, QLockFile
 
-from src.core.user_data import ROUTE_DIR, ROUTE_META_NAME, ROUTE_PLANS_FILE
+from src.core.user_data import ROUTE_DIR, ROUTE_META_NAME, ROUTE_PLANS_FILE, plain_child, valid_child_name
 from src.data.game_map import map_catalog
 from src.workshop import store as workshop
 
@@ -147,17 +145,11 @@ class Route:
 
 
 def _write_lines(file, records):
-    tmp = None
-    try:
-        with NamedTemporaryFile(mode="w", encoding="utf-8", dir=file.parent, delete=False) as stream:
-            tmp = Path(stream.name)
-            for record in records:
-                json.dump(record, stream, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
-                stream.write("\n")
-        os.replace(tmp, file)
-    finally:
-        if tmp:
-            tmp.unlink(missing_ok=True)
+    lines = "".join(
+        json.dumps(record, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n"
+        for record in records
+    )
+    workshop.atomic_write(file, lines.encode("utf-8"))
 
 
 def _read_plans():
@@ -175,7 +167,7 @@ def route_plan_names():
 
 
 def _valid_route_key(key):
-    return isinstance(key, str) and bool(key.strip()) and key not in (".", "..") and Path(key).name == key
+    return valid_child_name(key)
 
 
 def _validate_plan(plan):
@@ -259,12 +251,7 @@ class RouteStore:
         return self.load(key)
 
     def _folder(self, key):
-        if not _valid_route_key(key):
-            raise ValueError("Invalid route directory")
-        folder = self.directory / key
-        if folder.is_symlink() or folder.is_junction():
-            raise ValueError("Invalid route directory")
-        return folder
+        return plain_child(self.directory, key)
 
     def load(self, key):
         # Accept renamed directories when a user copies a route between installations.
